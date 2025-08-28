@@ -1,0 +1,157 @@
+<link rel="stylesheet" href="style.css">
+                <script src="script.js"></script>
+                <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 400px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafafa;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      border-left: 5px solid #4CAF50;
+    }
+    .task.completed .task-text {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .task-details {
+      font-size: 0.8em;
+      color: #666;
+    }
+    .actions button {
+      margin-left: 5px;
+      padding: 5px 8px;
+      font-size: 0.8em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 To-Do App</h1>
+    
+    <div class="input-section">
+      <input type="text" id="taskInput" placeholder="Enter task...">
+      <input type="datetime-local" id="taskDate">
+      <input type="text" id="taskList" placeholder="List (e.g. Work, Home)">
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <div id="taskContainer"></div>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function addTask() {
+      const text = document.getElementById('taskInput').value;
+      const dueDate = document.getElementById('taskDate').value;
+      const list = document.getElementById('taskList').value || "General";
+
+      if (!text) return alert("Please enter a task!");
+
+      const task = {
+        id: Date.now(),
+        text,
+        dueDate,
+        list,
+        completed: false
+      };
+
+      tasks.push(task);
+      renderTasks();
+
+      document.getElementById('taskInput').value = "";
+      document.getElementById('taskDate').value = "";
+      document.getElementById('taskList').value = "";
+    }
+
+    function toggleComplete(id) {
+      tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const newText = prompt("Edit task:");
+      if (newText) {
+        tasks = tasks.map(t => t.id === id ? {...t, text: newText} : t);
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('taskContainer');
+      container.innerHTML = "";
+
+      tasks.forEach(task => {
+        const taskDiv = document.createElement('div');
+        taskDiv.className = "task" + (task.completed ? " completed" : "");
+
+        taskDiv.innerHTML = `
+          <div>
+            <div class="task-text">${task.text}</div>
+            <div class="task-details">
+              ${task.dueDate ? new Date(task.dueDate).toLocaleString() : ""} | List: ${task.list}
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="toggleComplete(${task.id})">${task.completed ? "Undo" : "Done"}</button>
+            <button onclick="editTask(${task.id})">Edit</button>
+            <button onclick="deleteTask(${task.id})">Delete</button>
+          </div>
+        `;
+        container.appendChild(taskDiv);
+      });
+    }
+  </script>
+</body>
+</html>
